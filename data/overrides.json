@@ -1,0 +1,12 @@
+{
+"KOR":{"tfr":0.80,"year":2025,"source":"Statistics Korea (KOSIS), 2025"},
+"TWN":{"tfr":0.695,"year":2025,"source":"Ministério do Interior de Taiwan, 2025"},
+"JPN":{"tfr":1.14,"year":2025,"source":"Japão, 2025 (preliminar; Wikipédia cita 1,12)"},
+"ITA":{"tfr":1.14,"year":2025,"source":"Itália, 2025 (via Wikipédia, a conferir no Istat)"},
+"ESP":{"tfr":1.11,"year":2025,"source":"Espanha, 2025 (via Wikipédia, a conferir no INE)"},
+"FRA":{"tfr":1.61,"year":2025,"source":"França, 2025 (agregador countryeconomy, a conferir no Insee)"},
+"DEU":{"tfr":1.36,"year":2025,"source":"Alemanha, 2025 (agregador countryeconomy, a conferir no Destatis)"},
+"GBR":{"tfr":1.55,"year":2025,"source":"Reino Unido, 2025 (agregador countryeconomy, a conferir no ONS)"},
+"USA":{"tfr":1.63,"year":2024,"source":"EUA, 2024 (NCHS via agregadores)"},
+"CHL":{"tfr":1.14,"year":2024,"source":"Chile, 2024 (agregador, a conferir no INE)"}
+}
