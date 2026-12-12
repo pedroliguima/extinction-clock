@@ -2,7 +2,9 @@
 // Mortalidade: tábua do país em 2023 (exata) ou, se a expectativa de vida for alterada, curvas por idade estimadas
 // com todos os países-anos do WPP em função de e0 (MORT.g) + desvio do próprio país ao longo da sua trajetória (MORT.anch).
 const N=21, START=2025.5, ASFR_AGES=8;
-const MIGPROF=(()=>{const w=[.06,.05,.04,.08,.18,.20,.15,.09,.05,.03,.02,.02,.01,.01,.005,.005,0,0,0,0,0];const s=w.reduce((a,b)=>a+b,0);return w.map(x=>x/s)})();
+const MIGGEN=(()=>{const w=[.06,.05,.04,.08,.18,.20,.15,.09,.05,.03,.02,.02,.01,.01,.005,.005,0,0,0,0,0];const s=w.reduce((a,b)=>a+b,0);return w.map(x=>x/s)})();
+// perfil por sexo (42 pesos: 21 mulheres + 21 homens, soma 1): do país (MP, resíduo demográfico) ou o genérico
+function migProfile(iso,sign){const m=(typeof MP!=="undefined"&&MP[iso])||null;if(m)return sign>0?m.in:m.out;return MIGGEN.map(x=>x/2).concat(MIGGEN.map(x=>x/2))}
 function survs0(L,T,e){const s=new Float64Array(N);for(let i=0;i<19;i++)s[i]=L[i+1]/L[i];s[19]=T/L[19];s[20]=Math.exp(-5/e);return s}
 function e0from(b0,s){let cur=5*b0,tot=cur;for(let i=0;i<19;i++){cur*=s[i];tot+=cur}return tot+cur*s[19]}
 function e0sex(L,T,e){return e0from(L[0]/5,survs0(L,T,e))}
@@ -30,14 +32,14 @@ function simulate(c,{tfr,e0=null,mig=0}){
   let F=Float64Array.from(c.pF),M=Float64Array.from(c.pM);
   const tot=()=>{let t=0;for(let i=0;i<N;i++)t+=F[i]+M[i];return t};
   let t0=tot(),prev=t0,k_=0,traj=[[START,t0]],ext=null,eq=null,note=null;
-  const add=5*mig/2;
+  const add=5*mig, pr=mig!==0?migProfile(c.iso,mig):null;
   while(k_<20000){
     let b=0;for(let i=0;i<N-1;i++)b+=fert[i]*F[i];
     const nF=new Float64Array(N),nM=new Float64Array(N);
     nF[0]=b*ffab;nM[0]=b*(1-ffab);
     for(let i=0;i<N-1;i++){nF[i+1]+=sF[i]*F[i];nM[i+1]+=sM[i]*M[i]}
     nF[N-1]+=sF[N-1]*F[N-1];nM[N-1]+=sM[N-1]*M[N-1];
-    if(mig!==0)for(let i=0;i<N;i++){nF[i]=Math.max(0,nF[i]+add*MIGPROF[i]);nM[i]=Math.max(0,nM[i]+add*MIGPROF[i])}
+    if(mig!==0)for(let i=0;i<N;i++){nF[i]=Math.max(0,nF[i]+add*pr[i]);nM[i]=Math.max(0,nM[i]+add*pr[N+i])}
     F=nF;M=nM;k_++;const t=tot();const yr=START+5*k_;
     if(k_<=200||k_%20==0)traj.push([yr,t]);
     if(t<1){ext=START+5*(k_-1+Math.log(prev)/(Math.log(prev)-Math.log(Math.max(t,1e-300))));traj.push([ext,1]);break}

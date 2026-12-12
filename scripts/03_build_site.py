@@ -70,7 +70,7 @@ for r in R:
 rows = [[r["iso"], r["name"], r["tfr"], r["tfr_year"], r["source"], r["pop2025"], r["extinct_year"], r["halflife_years"]] for r in R]
 tpl = open("scripts/template.html", encoding="utf-8").read()
 MODEL = open("scripts/model.js", encoding="utf-8").read().split("if(typeof module")[0]
-html = tpl.replace("/*MODEL*/", MODEL).replace("/*MORT*/{}", open("data/mortality.json").read()).replace("/*CD*/{}", json.dumps(CD, separators=(",",":"))).replace("/*DATA*/[]", json.dumps(rows, ensure_ascii=False, separators=(",",":")))
+html = tpl.replace("/*MODEL*/", MODEL).replace("/*MP*/{}", open("data/migprof.json").read()).replace("/*MORT*/{}", open("data/mortality.json").read()).replace("/*CD*/{}", json.dumps(CD, separators=(",",":"))).replace("/*DATA*/[]", json.dumps(rows, ensure_ascii=False, separators=(",",":")))
 html = html.replace("/*PATHS*/{}", json.dumps(paths, separators=(",",":"))).replace("__VBH__", f"{H:.0f}")
 open("docs/index.html","w",encoding="utf-8").write(html)
 json.dump({r["iso"]:r["name"] for r in R}, open("data/nomes_pt.json","w"), ensure_ascii=False, indent=0)

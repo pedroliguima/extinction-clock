@@ -32,7 +32,7 @@ tr.hl td{background:#1b1d23}tbody tr{cursor:pointer}details{margin-top:28px;colo
 <div id="sim">
 <label>Fecundidade (filhos por mulher): <b id="vT"></b><input type="range" id="iT" min="0.2" max="6" step="0.01"></label>
 <label>Expectativa de vida ao nascer: <b id="vE"></b><input type="range" id="iE" min="25" max="95" step="0.1"></label>
-<label>Migração líquida (pessoas/ano, negativo = emigração): <input type="number" id="iM" step="1000" value="0"></label>
+<label>Migração líquida (pessoas/ano, negativo = emigração): <input type="number" id="iM" step="1000" value="0"><small id="mref"></small></label>
 <label>&nbsp;<button id="rst">Voltar ao cenário atual</button></label></div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><small>População ao longo do tempo (passe o mouse)</small><button id="sc" type="button">escala: log</button></div><svg id="ch" viewBox="0 0 600 220"></svg><div id="warn"></div></div>
 <div class="bar"><input id="q" placeholder="Buscar país…" list="paises" autocomplete="off"><datalist id="paises"></datalist><select id="flt"><option value="all">Todos</option><option value="ext">Só os que somem</option><option value="nev">Só os que nunca somem</option></select></div>
@@ -45,6 +45,7 @@ tr.hl td{background:#1b1d23}tbody tr{cursor:pointer}details{margin-top:28px;colo
 </main>
 <script>
 const MORT=/*MORT*/{};
+const MP=/*MP*/{};
 /*MODEL*/
 const CD=/*CD*/{};for(const i in CD)CD[i].iso=i;
 const D=/*DATA*/[];const P=/*PATHS*/{};
@@ -62,7 +63,7 @@ document.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k
 $("q").oninput=draw;$("flt").onchange=draw;
 let SIM=null,BASE=null;
 const fN=n=>Math.round(n).toLocaleString("pt-BR");
-function resetSim(){const iso=$("sel").value,c=CD[iso];BASE={tfr:c.tfr,e0:e0of(c),traj:simulate(c,{tfr:c.tfr}).traj};
+function resetSim(){const iso=$("sel").value,c=CD[iso];const rc=MP[iso].recent;$("mref").innerHTML=`Média 2015–2023 (ONU): ${rc>=0?"+":""}${fN(rc)}/ano · <a href="#" id="usar">usar</a>`;$("usar").onclick=e=>{e.preventDefault();$("iM").value=rc;runSim()};BASE={tfr:c.tfr,e0:e0of(c),traj:simulate(c,{tfr:c.tfr}).traj};
  $("iT").value=c.tfr;$("iE").value=BASE.e0.toFixed(1);$("iM").value=0;runSim()}
 function runSim(){const iso=$("sel").value,c=CD[iso],tfr=+$("iT").value,e0=+$("iE").value,mig=+$("iM").value||0;
  const sameT=Math.abs(tfr-BASE.tfr)<.006,sameE=Math.abs(e0-BASE.e0)<.06;
