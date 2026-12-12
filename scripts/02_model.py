@@ -73,8 +73,12 @@ def run(rec, tfr_target):
             ext = START + 5*(k + cur/(-math.log(lam))); break
     return lam, ext, traj, TFR
 
+# Só países independentes: fora territórios/dependências e a Santa Sé (Vaticano).
+# Mantidos: membros da ONU + Palestina (observador), Taiwan e Kosovo (de fato independentes).
+EXCLUDE = set("MNP VIR GUM ASM PRI SHN AIA CYM BMU VGB TCA MSR NIU COK SPM WLF MAF BLM PYF NCL FRO JEY GGY IMN ABW CUW SXM GRL MAC HKG FLK ESH BES GIB MTQ MYT REU GLP GUF TKL VAT".split())
 res = []
 for iso, rec in D.items():
+    if iso in EXCLUDE: continue
     o = OV.get(iso)
     tfr_t = o["tfr"] if o else None
     base_year = o["year"] if o else 2023

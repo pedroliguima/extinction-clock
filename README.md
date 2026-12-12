@@ -8,21 +8,21 @@ Site: https://pedroliguima.github.io/extinction-clock/
 
 | # | País | TFR | Chega a 1 pessoa |
 |---|---|---|---|
-| 1 | Vaticano | 1.00 | 2301 |
-| 2 | São Bartolomeu | 0.80 | 2374 |
-| 3 | Macau | 0.67 | 2446 |
-| 4 | Ilhas Virgens Britânicas | 1.04 | 2497 |
-| 5 | Saint-Pierre e Miquelon | 1.20 | 2509 |
-| 6 | Hong Kong | 0.72 | 2549 |
-| 7 | Taiwan | 0.69 | 2552 |
-| 8 | Porto Rico | 0.94 | 2592 |
-| 9 | Curaçao | 1.08 | 2612 |
-| 10 | Andorra | 1.08 | 2616 |
-| 11 | San Marino | 1.14 | 2620 |
-| 12 | Coreia do Sul | 0.80 | 2681 |
-| 13 | Malta | 1.11 | 2695 |
-| 14 | Ucrânia | 0.97 | 2699 |
-| 15 | Singapura | 0.95 | 2708 |
+| 1 | Taiwan | 0.69 | 2552 |
+| 2 | Andorra | 1.08 | 2616 |
+| 3 | San Marino | 1.14 | 2620 |
+| 4 | Coreia do Sul | 0.80 | 2681 |
+| 5 | Malta | 1.11 | 2695 |
+| 6 | Ucrânia | 0.97 | 2699 |
+| 7 | Singapura | 0.95 | 2708 |
+| 8 | Maurício | 1.25 | 2855 |
+| 9 | China | 1.00 | 2866 |
+| 10 | Lituânia | 1.21 | 2885 |
+| 11 | Belarus | 1.20 | 2894 |
+| 12 | Santa Lúcia | 1.39 | 2912 |
+| 13 | Dominica | 1.49 | 2943 |
+| 14 | Chile | 1.14 | 2949 |
+| 15 | São Cristóvão e Nevis | 1.50 | 2956 |
 
 ## Alguns grandes
 
@@ -34,9 +34,10 @@ Site: https://pedroliguima.github.io/extinction-clock/
 | Japão | 1.14 | 3050 |
 | Coreia do Sul | 0.80 | 2681 |
 
-107 dos 237 países/áreas nunca somem no modelo, porque a fecundidade congelada está acima da reposição.
+94 dos 196 países independentes nunca somem no modelo, porque a fecundidade congelada está acima da reposição.
 
 ## Método
+- Escopo: 196 países independentes (193 da ONU + Palestina, Taiwan e Kosovo). Territórios, dependências e a Santa Sé ficaram de fora.
 - Dados: [UN WPP 2024](https://population.un.org/wpp/) (população 1/jul/2025, ASFR 2023, tábua de vida 2023, razão de sexo ao nascer).
 - Modelo: matriz de Leslie, 2 sexos, passos de 5 anos, idades 0–4 a 100+. Fecundidade por idade com o perfil de 2023, reescalado para o TFR mais recente (`data/overrides.json`: 10 países com dado de 2024/2025, vários de fonte secundária, marcados para conferência).
 - "1 pessoa": a população total (determinística, contínua) cruza 1. Depois que a estrutura etária estabiliza, extrapola-se pelo autovalor dominante.
