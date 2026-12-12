@@ -8,31 +8,31 @@ Site: https://pedroliguima.github.io/extinction-clock/
 
 | # | País | TFR | Chega a 1 pessoa |
 |---|---|---|---|
-| 1 | Holy See | 1.00 | 2301 |
-| 2 | Saint Barthélemy | 0.80 | 2374 |
-| 3 | China, Macao SAR | 0.67 | 2446 |
-| 4 | British Virgin Islands | 1.04 | 2497 |
-| 5 | Saint Pierre and Miquelon | 1.20 | 2509 |
-| 6 | China, Hong Kong SAR | 0.72 | 2549 |
+| 1 | Vaticano | 1.00 | 2301 |
+| 2 | São Bartolomeu | 0.80 | 2374 |
+| 3 | Macau | 0.67 | 2446 |
+| 4 | Ilhas Virgens Britânicas | 1.04 | 2497 |
+| 5 | Saint-Pierre e Miquelon | 1.20 | 2509 |
+| 6 | Hong Kong | 0.72 | 2549 |
 | 7 | Taiwan | 0.69 | 2552 |
-| 8 | Puerto Rico | 0.94 | 2592 |
+| 8 | Porto Rico | 0.94 | 2592 |
 | 9 | Curaçao | 1.08 | 2612 |
 | 10 | Andorra | 1.08 | 2616 |
 | 11 | San Marino | 1.14 | 2620 |
-| 12 | Republic of Korea | 0.80 | 2681 |
+| 12 | Coreia do Sul | 0.80 | 2681 |
 | 13 | Malta | 1.11 | 2695 |
-| 14 | Ukraine | 0.97 | 2699 |
-| 15 | Singapore | 0.95 | 2708 |
+| 14 | Ucrânia | 0.97 | 2699 |
+| 15 | Singapura | 0.95 | 2708 |
 
 ## Alguns grandes
 
 | País | TFR | Chega a 1 pessoa |
 |---|---|---|
-| Brazil | 1.62 | 4176 |
-| United States of America | 1.63 | 4480 |
+| Brasil | 1.62 | 4176 |
+| Estados Unidos | 1.63 | 4480 |
 | China | 1.00 | 2866 |
-| Japan | 1.14 | 3050 |
-| Republic of Korea | 0.80 | 2681 |
+| Japão | 1.14 | 3050 |
+| Coreia do Sul | 0.80 | 2681 |
 
 107 dos 237 países/áreas nunca somem no modelo, porque a fecundidade congelada está acima da reposição.
 
