@@ -12,7 +12,7 @@ N = 21           # 0-4 ... 95-99, 100+
 
 def surv(L, T100, e100):
     s = np.zeros(N)                       # s[i]: de i -> i+1 ; s[N-1]: permanência no 100+
-    for i in range(19): s[i] = L[i+1]/L[i] if i<18 else T100/L[18]
+    for i in range(19): s[i] = L[i+1]/L[i]          # i -> i+1 até 95-99
     s[19] = T100/L[19]
     s[20] = math.exp(-5/e100)
     return s
@@ -68,7 +68,7 @@ def run(rec, tfr_target):
         if s < 1e-100 or s > 1e100:
             logs += math.log(s); w /= s; prev = math.log(1)+logs  # renorma (prev já inclui logs)
             prev = cur
-        if k>=300 and ext is None:
+        if k>=600 and ext is None:
             # estrutura etária estabilizada: extrapola exponencialmente
             ext = START + 5*(k + cur/(-math.log(lam))); break
     return lam, ext, traj, TFR

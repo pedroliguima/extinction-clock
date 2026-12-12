@@ -18,12 +18,22 @@ td.y{color:var(--acc);font-weight:600}.never{color:#59c58a}
 #map{margin:18px 0;position:relative}#map svg{width:100%;height:auto;display:block}#map path{stroke:#0e0f12;stroke-width:.4;cursor:pointer;transition:opacity .1s}#map path:hover{opacity:.7;stroke:#fff;stroke-width:.8}#map path.sel{stroke:#fff;stroke-width:1.2}
 #tip{position:fixed;pointer-events:none;background:#16171bee;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;display:none;z-index:9}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-2px}
+#sim{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px;margin:16px 0 4px}
+#sim label{display:block;font-size:13px;color:var(--mut)}#sim label b{color:var(--fg);font-weight:600}#sim input[type=range]{width:100%;accent-color:var(--acc)}#sim input[type=number]{width:100%}
+#rst{background:none;color:var(--acc);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+#ch{width:100%;height:auto;margin-top:10px}#ch text{fill:var(--mut);font-size:10px}#warn{color:#f5b041;font-size:13px}
 tr.hl td{background:#1b1d23}tbody tr{cursor:pointer}details{margin-top:28px;color:var(--mut)}details b{color:var(--fg)}a{color:var(--acc)}
 </style></head><body><main><div id="tip"></div>
 <h1>Extinction <span>Clock</span></h1>
-<p class="sub">Quando cada país chega a <b>1 pessoa</b>, se a fecundidade ficar congelada no nível mais recente, a mortalidade parada em 2023 e a migração for zero. Uma brincadeira demográfica, não uma previsão.</p>
+<p class="sub">Quando cada país chega a <b>1 pessoa</b>, se a fecundidade ficar congelada no nível mais recente, a mortalidade parada em 2023 e a migração for zero. Uma brincadeira demográfica, não uma previsão. <b>Clique num país</b> (no mapa, na tabela ou na busca) e mexa na fecundidade, na expectativa de vida e na migração para ver o relógio andar.</p>
 <div class="hero"><select id="sel"></select>
-<div class="big" id="cd">—</div><small id="meta"></small></div>
+<div class="big" id="cd">—</div><small id="meta"></small>
+<div id="sim">
+<label>Fecundidade (filhos por mulher): <b id="vT"></b><input type="range" id="iT" min="0.2" max="6" step="0.01"></label>
+<label>Expectativa de vida ao nascer: <b id="vE"></b><input type="range" id="iE" min="30" max="95" step="0.1"></label>
+<label>Migração líquida (pessoas/ano, negativo = emigração): <input type="number" id="iM" step="1000" value="0"></label>
+<label>&nbsp;<button id="rst">Voltar ao cenário atual</button></label></div>
+<svg id="ch" viewBox="0 0 600 150"></svg><div id="warn"></div></div>
 <div id="map"><svg viewBox="0 0 1000 __VBH__" id="svg"></svg><div class="leg" id="leg"></div></div>
 <div class="bar"><input id="q" placeholder="Buscar país…" list="paises" autocomplete="off"><datalist id="paises"></datalist><select id="flt"><option value="all">Todos</option><option value="ext">Só os que somem</option><option value="nev">Só os que nunca somem</option></select></div>
 <div class="wrap"><table><thead><tr><th data-k="rk">#</th><th data-k="name">País</th><th data-k="tfr">TFR</th><th data-k="pop">Pop. 2025</th><th data-k="ext">Chega a 1 pessoa em</th><th data-k="hl">Meia-vida (anos)</th></tr></thead><tbody id="tb"></tbody></table></div>
@@ -34,6 +44,8 @@ tr.hl td{background:#1b1d23}tbody tr{cursor:pointer}details{margin-top:28px;colo
 <p><b>Ressalvas:</b> países minúsculos (Santa Sé, St. Barthélemy…) têm dados ruins. Os TFRs de 2024/2025 vêm de fontes secundárias e estão marcados para conferência. Código e dados: veja o repositório.</p></details>
 </main>
 <script>
+/*MODEL*/
+const CD=/*CD*/{};
 const D=/*DATA*/[];const P=/*PATHS*/{};
 const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const NOW=new Date().getFullYear()+(new Date()-new Date(new Date().getFullYear(),0,1))/31557600000;
 const rows=D.map(d=>({iso:d[0],name:d[1],tfr:d[2],ty:d[3],src:d[4],pop:d[5],ext:d[6],hl:d[7]}));
@@ -47,10 +59,27 @@ function draw(){const q=$("q").value,f=$("flt").value;
  $("tb").innerHTML=a.map(r=>`<tr data-i="${r.iso}" class="${r.iso==$("sel").value?"hl":""}"><td>${r.rk}</td><td>${r.name}</td><td title="${r.src}">${r.tfr.toFixed(2)}</td><td>${fmt(r.pop)}</td><td class="y">${year(r)}</td><td>${r.hl==null?"—":fmt(Math.round(r.hl))}</td></tr>`).join("")}
 document.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;dir=sortK==k?-dir:1;sortK=k;draw()});
 $("q").oninput=draw;$("flt").onchange=draw;
-function tick(){const r=rows.find(x=>x.iso==$("sel").value);
- if(r.ext==null){$("cd").textContent="∞ — fecundidade acima da reposição";$("meta").textContent=`${r.name}: TFR ${r.tfr.toFixed(2)} (${r.ty}) mantido para sempre = população cresce.`;return}
- const left=r.ext-NOW;$("cd").textContent=left.toLocaleString("pt-BR",{minimumFractionDigits:7,maximumFractionDigits:7})+" anos";
- $("meta").textContent=`${r.name} chega a 1 pessoa por volta de ${Math.round(r.ext)} · TFR ${r.tfr.toFixed(2)} (${r.ty}) · meia-vida ${Math.round(r.hl)} anos`}
+let SIM=null,BASE=null;
+const fN=n=>Math.round(n).toLocaleString("pt-BR");
+function resetSim(){const iso=$("sel").value,c=CD[iso];BASE={tfr:c.tfr,e0:e0of(c,1)};
+ $("iT").value=c.tfr;$("iE").value=BASE.e0.toFixed(1);$("iM").value=0;runSim()}
+function runSim(){const iso=$("sel").value,c=CD[iso],tfr=+$("iT").value,e0=+$("iE").value,mig=+$("iM").value||0;
+ const sameT=Math.abs(tfr-BASE.tfr)<.006,sameE=Math.abs(e0-BASE.e0)<.06;
+ const k=sameE?1:kForE0(c,e0);
+ $("vT").textContent=(sameT?BASE.tfr:tfr).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:3});$("vE").textContent=(sameE?BASE.e0:e0).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+" anos";
+ SIM=simulate(c,{tfr:sameT?BASE.tfr:tfr,k,mig});SIM.mod=!(sameT&&sameE&&mig==0);drawChart();tick()}
+function drawChart(){const T=SIM.traj;if(T.length<2)return;const step=Math.max(1,Math.floor(T.length/300));const pts=T.filter((_,i)=>i%step==0||i==T.length-1);
+ const lg=pts.map(p=>[p[0],Math.log10(Math.max(p[1],1))]);const x0=lg[0][0],x1=lg[lg.length-1][0],ym=Math.max(1,...lg.map(p=>p[1]))*1.05;
+ const X=x=>30+(x-x0)/(x1-x0||1)*560,Y=y=>135-y/ym*120;
+ $("ch").innerHTML=`<line x1="30" x2="590" y1="${Y(0)}" y2="${Y(0)}" stroke="#ff5a36" stroke-dasharray="3 3"/><text x="32" y="${Y(0)-3}">1 pessoa</text>
+ <polyline fill="none" stroke="#e8e6e1" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${lg.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")}"/>
+ <text x="32" y="${Y(lg[0][1])-4}">${fN(SIM.pop0)} hoje</text><text x="590" y="146" text-anchor="end">${Math.round(x1)}</text><text x="30" y="146">2025</text>`}
+function tick(){if(!SIM)return;const r=byIso[$("sel").value],mod=SIM.mod?" · cenário alterado":"";
+ if(SIM.ext==null){$("cd").textContent=SIM.note=="equilibrio"?"∞ — estabiliza":SIM.note=="longo"?"mais de 100.000 anos":"∞ — a população cresce";
+  $("meta").textContent=`${r.name}: `+(SIM.note=="equilibrio"?`com essa migração a população estabiliza em cerca de ${fN(SIM.eq)} pessoas`:SIM.note=="longo"?"o declínio é lento demais para o modelo":"nesse cenário a população não diminui")+mod;return}
+ const left=SIM.ext-NOW;$("cd").textContent=left.toLocaleString("pt-BR",{minimumFractionDigits:7,maximumFractionDigits:7})+" anos";
+ $("meta").textContent=`${r.name} chega a 1 pessoa por volta de ${Math.round(SIM.ext)}${mod}`}
+["iT","iE","iM"].forEach(i=>$(i).addEventListener("input",runSim));$("rst").onclick=resetSim;
 
 const COLS=[[2500,"#ff3b1f","antes de 2500"],[3000,"#ff7a2e","2500–3000"],[4000,"#f5b041","3000–4000"],[6000,"#c9c26a","4000–6000"],[1e9,"#7fa36b","depois de 6000"]];
 const NEVER="#2f6f55";
@@ -59,7 +88,7 @@ const byIso=Object.fromEntries(rows.map(r=>[r.iso,r]));
 $("svg").innerHTML=Object.entries(P).map(([k,d])=>`<path data-i="${k}" d="${d}" fill="${col(byIso[k])}"/>`).join("");
 $("leg").innerHTML=COLS.map(c=>`<span><i style="background:${c[1]}"></i>${c[2]}</span>`).join("")+`<span><i style="background:${NEVER}"></i>nunca (TFR ≥ reposição)</span>`;
 $("paises").innerHTML=rows.map(r=>`<option value="${r.name}">`).join("");
-function pick(iso){$("sel").value=iso;document.querySelectorAll("#svg path.sel").forEach(p=>p.classList.remove("sel"));const el=document.querySelector(`#svg path[data-i="${iso}"]`);if(el){el.classList.add("sel");el.parentNode.appendChild(el)}draw();tick()}
+function pick(iso){$("sel").value=iso;document.querySelectorAll("#svg path.sel").forEach(p=>p.classList.remove("sel"));const el=document.querySelector(`#svg path[data-i="${iso}"]`);if(el){el.classList.add("sel");el.parentNode.appendChild(el)}draw();resetSim()}
 $("sel").onchange=()=>pick($("sel").value);
 $("svg").onclick=e=>{const i=e.target.dataset?.i;if(i)pick(i)};
 $("tb").onclick=e=>{const tr=e.target.closest("tr");if(tr){pick(tr.dataset.i);scrollTo({top:0,behavior:"smooth"})}};

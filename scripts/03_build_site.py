@@ -61,9 +61,16 @@ for code,geom in feats:
     d = "".join(ring(rg) for poly in polys for rg in poly)
     if d: paths[code] = paths.get(code,"")+d
 
+INP = json.load(open("data/inputs.json")); CD = {}
+for r in R:
+    c = INP[r["iso"]]; a = [c["asfr"][k] for k in ["10-14","15-19","20-24","25-29","30-34","35-39","40-44","45-49"]]
+    CD[r["iso"]] = dict(pF=[round(x) for x in c["popF"]], pM=[round(x) for x in c["popM"]], asfr=[round(x,5) for x in a],
+        LF=[round(x/1e5,5) for x in c["LF"]], LM=[round(x/1e5,5) for x in c["LM"]], TF=round(c["T100F"]/1e5,5), TM=round(c["T100M"]/1e5,5),
+        eF=round(c["e100F"],3), eM=round(c["e100M"],3), srb=c["srb"], tfr=r["tfr"])
 rows = [[r["iso"], r["name"], r["tfr"], r["tfr_year"], r["source"], r["pop2025"], r["extinct_year"], r["halflife_years"]] for r in R]
 tpl = open("scripts/template.html", encoding="utf-8").read()
-html = tpl.replace("/*DATA*/[]", json.dumps(rows, ensure_ascii=False, separators=(",",":")))
+MODEL = open("scripts/model.js", encoding="utf-8").read().split("if(typeof module")[0]
+html = tpl.replace("/*MODEL*/", MODEL).replace("/*CD*/{}", json.dumps(CD, separators=(",",":"))).replace("/*DATA*/[]", json.dumps(rows, ensure_ascii=False, separators=(",",":")))
 html = html.replace("/*PATHS*/{}", json.dumps(paths, separators=(",",":"))).replace("__VBH__", f"{H:.0f}")
 open("docs/index.html","w",encoding="utf-8").write(html)
 json.dump({r["iso"]:r["name"] for r in R}, open("data/nomes_pt.json","w"), ensure_ascii=False, indent=0)

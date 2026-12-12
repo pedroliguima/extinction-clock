@@ -36,6 +36,9 @@ Site: https://pedroliguima.github.io/extinction-clock/
 
 94 dos 196 países independentes nunca somem no modelo, porque a fecundidade congelada está acima da reposição.
 
+## Simulador
+Ao clicar num país dá para mudar a fecundidade (TFR), a expectativa de vida ao nascer e a migração líquida (pessoas por ano, com perfil etário típico de migrantes: concentrado em 15–39 anos). O modelo roda no navegador (`scripts/model.js`, o mesmo do `02_model.py`). A expectativa de vida é ajustada multiplicando os riscos de morte da tábua de 2023 do país por um fator comum. Com migração positiva a população pode estabilizar em vez de sumir.
+
 ## Método
 - Escopo: 196 países independentes (193 da ONU + Palestina, Taiwan e Kosovo). Territórios, dependências e a Santa Sé ficaram de fora.
 - Dados: [UN WPP 2024](https://population.un.org/wpp/) (população 1/jul/2025, ASFR 2023, tábua de vida 2023, razão de sexo ao nascer).
