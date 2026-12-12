@@ -26,6 +26,7 @@ tr.hl td{background:#1b1d23}tbody tr{cursor:pointer}details{margin-top:28px;colo
 </style></head><body><main><div id="tip"></div>
 <h1>Extinction <span>Clock</span></h1>
 <p class="sub">Quando cada país chega a <b>1 pessoa</b>, se a fecundidade ficar congelada no nível mais recente, a mortalidade parada em 2023 e a migração for zero. Uma brincadeira demográfica, não uma previsão. <b>Clique num país</b> (no mapa, na tabela ou na busca) e mexa na fecundidade, na expectativa de vida e na migração para ver o relógio andar.</p>
+<div id="map"><svg viewBox="0 0 1000 __VBH__" id="svg"></svg><div class="leg" id="leg"></div></div>
 <div class="hero"><select id="sel"></select>
 <div class="big" id="cd">—</div><small id="meta"></small>
 <div id="sim">
@@ -34,7 +35,6 @@ tr.hl td{background:#1b1d23}tbody tr{cursor:pointer}details{margin-top:28px;colo
 <label>Migração líquida (pessoas/ano, negativo = emigração): <input type="number" id="iM" step="1000" value="0"></label>
 <label>&nbsp;<button id="rst">Voltar ao cenário atual</button></label></div>
 <svg id="ch" viewBox="0 0 600 150"></svg><div id="warn"></div></div>
-<div id="map"><svg viewBox="0 0 1000 __VBH__" id="svg"></svg><div class="leg" id="leg"></div></div>
 <div class="bar"><input id="q" placeholder="Buscar país…" list="paises" autocomplete="off"><datalist id="paises"></datalist><select id="flt"><option value="all">Todos</option><option value="ext">Só os que somem</option><option value="nev">Só os que nunca somem</option></select></div>
 <div class="wrap"><table><thead><tr><th data-k="rk">#</th><th data-k="name">País</th><th data-k="tfr">TFR</th><th data-k="pop">Pop. 2025</th><th data-k="ext">Chega a 1 pessoa em</th><th data-k="hl">Meia-vida (anos)</th></tr></thead><tbody id="tb"></tbody></table></div>
 <details><summary>Método e ressalvas</summary>
@@ -90,8 +90,8 @@ $("leg").innerHTML=COLS.map(c=>`<span><i style="background:${c[1]}"></i>${c[2]}<
 $("paises").innerHTML=rows.map(r=>`<option value="${r.name}">`).join("");
 function pick(iso){$("sel").value=iso;document.querySelectorAll("#svg path.sel").forEach(p=>p.classList.remove("sel"));const el=document.querySelector(`#svg path[data-i="${iso}"]`);if(el){el.classList.add("sel");el.parentNode.appendChild(el)}draw();resetSim()}
 $("sel").onchange=()=>pick($("sel").value);
-$("svg").onclick=e=>{const i=e.target.dataset?.i;if(i)pick(i)};
-$("tb").onclick=e=>{const tr=e.target.closest("tr");if(tr){pick(tr.dataset.i);scrollTo({top:0,behavior:"smooth"})}};
+$("svg").onclick=e=>{const i=e.target.dataset?.i;if(i){pick(i);document.querySelector(".hero").scrollIntoView({behavior:"smooth",block:"nearest"})}};
+$("tb").onclick=e=>{const tr=e.target.closest("tr");if(tr){pick(tr.dataset.i);document.querySelector(".hero").scrollIntoView({behavior:"smooth",block:"center"})}};
 const tip=$("tip");
 $("svg").onmousemove=e=>{const i=e.target.dataset?.i;if(!i){tip.style.display="none";return}const r=byIso[i];tip.innerHTML=`<b>${r.name}</b><br>TFR ${r.tfr.toFixed(2)} · ${r.ext==null?"nunca some":"1 pessoa em ~"+Math.round(r.ext)}`;tip.style.display="block";tip.style.left=e.clientX+14+"px";tip.style.top=e.clientY+14+"px"};
 $("svg").onmouseleave=()=>tip.style.display="none";
