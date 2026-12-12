@@ -14,7 +14,7 @@ Site: https://pedroliguima.github.io/extinction-clock/
 | 4 | British Virgin Islands | 1.04 | 2497 |
 | 5 | Saint Pierre and Miquelon | 1.20 | 2509 |
 | 6 | China, Hong Kong SAR | 0.72 | 2549 |
-| 7 | China, Taiwan Province of China | 0.69 | 2552 |
+| 7 | Taiwan | 0.69 | 2552 |
 | 8 | Puerto Rico | 0.94 | 2592 |
 | 9 | Curaçao | 1.08 | 2612 |
 | 10 | Andorra | 1.08 | 2616 |
