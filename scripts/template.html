@@ -31,7 +31,7 @@ tr.hl td{background:#1b1d23}tbody tr{cursor:pointer}details{margin-top:28px;colo
 <div class="big" id="cd">—</div><small id="meta"></small>
 <div id="sim">
 <label>Fecundidade (filhos por mulher): <b id="vT"></b><input type="range" id="iT" min="0.2" max="6" step="0.01"></label>
-<label>Expectativa de vida ao nascer: <b id="vE"></b><input type="range" id="iE" min="30" max="95" step="0.1"></label>
+<label>Expectativa de vida ao nascer: <b id="vE"></b><input type="range" id="iE" min="25" max="95" step="0.1"></label>
 <label>Migração líquida (pessoas/ano, negativo = emigração): <input type="number" id="iM" step="1000" value="0"></label>
 <label>&nbsp;<button id="rst">Voltar ao cenário atual</button></label></div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><small>População ao longo do tempo (passe o mouse)</small><button id="sc" type="button">escala: log</button></div><svg id="ch" viewBox="0 0 600 220"></svg><div id="warn"></div></div>
@@ -44,8 +44,9 @@ tr.hl td{background:#1b1d23}tbody tr{cursor:pointer}details{margin-top:28px;colo
 <p><b>Ressalvas:</b> países minúsculos (Santa Sé, St. Barthélemy…) têm dados ruins. Os TFRs de 2024/2025 vêm de fontes secundárias e estão marcados para conferência. Código e dados: veja o repositório.</p></details>
 </main>
 <script>
+const MORT=/*MORT*/{};
 /*MODEL*/
-const CD=/*CD*/{};
+const CD=/*CD*/{};for(const i in CD)CD[i].iso=i;
 const D=/*DATA*/[];const P=/*PATHS*/{};
 const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const NOW=new Date().getFullYear()+(new Date()-new Date(new Date().getFullYear(),0,1))/31557600000;
 const rows=D.map(d=>({iso:d[0],name:d[1],tfr:d[2],ty:d[3],src:d[4],pop:d[5],ext:d[6],hl:d[7]}));
@@ -61,13 +62,12 @@ document.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k
 $("q").oninput=draw;$("flt").onchange=draw;
 let SIM=null,BASE=null;
 const fN=n=>Math.round(n).toLocaleString("pt-BR");
-function resetSim(){const iso=$("sel").value,c=CD[iso];BASE={tfr:c.tfr,e0:e0of(c,1),traj:simulate(c,{tfr:c.tfr,k:1,mig:0}).traj};
+function resetSim(){const iso=$("sel").value,c=CD[iso];BASE={tfr:c.tfr,e0:e0of(c),traj:simulate(c,{tfr:c.tfr}).traj};
  $("iT").value=c.tfr;$("iE").value=BASE.e0.toFixed(1);$("iM").value=0;runSim()}
 function runSim(){const iso=$("sel").value,c=CD[iso],tfr=+$("iT").value,e0=+$("iE").value,mig=+$("iM").value||0;
  const sameT=Math.abs(tfr-BASE.tfr)<.006,sameE=Math.abs(e0-BASE.e0)<.06;
- const k=sameE?1:kForE0(c,e0);
  $("vT").textContent=(sameT?BASE.tfr:tfr).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:3});$("vE").textContent=(sameE?BASE.e0:e0).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+" anos";
- SIM=simulate(c,{tfr:sameT?BASE.tfr:tfr,k,mig});SIM.mod=!(sameT&&sameE&&mig==0);drawChart();tick()}
+ SIM=simulate(c,{tfr:sameT?BASE.tfr:tfr,e0:sameE?null:e0,mig});SIM.mod=!(sameT&&sameE&&mig==0);drawChart();tick()}
 let LOG=true,CH=null;
 function popAt(T,y){if(y<=T[0][0])return T[0][1];const n=T.length;if(y>=T[n-1][0])return T[n-1][1]<=1?0:T[n-1][1];
  let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;(T[m][0]<=y)?lo=m:hi=m}
