@@ -20,8 +20,8 @@ td.y{color:var(--acc);font-weight:600}.never{color:#59c58a}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-2px}
 #sim{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px;margin:16px 0 4px}
 #sim label{display:block;font-size:13px;color:var(--mut)}#sim label b{color:var(--fg);font-weight:600}#sim input[type=range]{width:100%;accent-color:var(--acc)}#sim input[type=number]{width:100%}
-#rst{background:none;color:var(--acc);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
-#ch{width:100%;height:auto;margin-top:10px}#ch text{fill:var(--mut);font-size:10px}#warn{color:#f5b041;font-size:13px}
+#rst,#sc{background:none;color:var(--acc);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+#ch{width:100%;height:auto;margin-top:6px;cursor:crosshair;touch-action:none}#ch text{fill:var(--mut);font-size:10px}#warn{color:#f5b041;font-size:13px}
 tr.hl td{background:#1b1d23}tbody tr{cursor:pointer}details{margin-top:28px;color:var(--mut)}details b{color:var(--fg)}a{color:var(--acc)}
 </style></head><body><main><div id="tip"></div>
 <h1>Extinction <span>Clock</span></h1>
@@ -34,7 +34,7 @@ tr.hl td{background:#1b1d23}tbody tr{cursor:pointer}details{margin-top:28px;colo
 <label>Expectativa de vida ao nascer: <b id="vE"></b><input type="range" id="iE" min="30" max="95" step="0.1"></label>
 <label>Migração líquida (pessoas/ano, negativo = emigração): <input type="number" id="iM" step="1000" value="0"></label>
 <label>&nbsp;<button id="rst">Voltar ao cenário atual</button></label></div>
-<svg id="ch" viewBox="0 0 600 150"></svg><div id="warn"></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><small>População ao longo do tempo (passe o mouse)</small><button id="sc" type="button">escala: log</button></div><svg id="ch" viewBox="0 0 600 220"></svg><div id="warn"></div></div>
 <div class="bar"><input id="q" placeholder="Buscar país…" list="paises" autocomplete="off"><datalist id="paises"></datalist><select id="flt"><option value="all">Todos</option><option value="ext">Só os que somem</option><option value="nev">Só os que nunca somem</option></select></div>
 <div class="wrap"><table><thead><tr><th data-k="rk">#</th><th data-k="name">País</th><th data-k="tfr">TFR</th><th data-k="pop">Pop. 2025</th><th data-k="ext">Chega a 1 pessoa em</th><th data-k="hl">Meia-vida (anos)</th></tr></thead><tbody id="tb"></tbody></table></div>
 <details><summary>Método e ressalvas</summary>
@@ -104,19 +104,47 @@ document.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k
 $("q").oninput=draw;$("flt").onchange=draw;
 let SIM=null,BASE=null;
 const fN=n=>Math.round(n).toLocaleString("pt-BR");
-function resetSim(){const iso=$("sel").value,c=CD[iso];BASE={tfr:c.tfr,e0:e0of(c,1)};
+function resetSim(){const iso=$("sel").value,c=CD[iso];BASE={tfr:c.tfr,e0:e0of(c,1),traj:simulate(c,{tfr:c.tfr,k:1,mig:0}).traj};
  $("iT").value=c.tfr;$("iE").value=BASE.e0.toFixed(1);$("iM").value=0;runSim()}
 function runSim(){const iso=$("sel").value,c=CD[iso],tfr=+$("iT").value,e0=+$("iE").value,mig=+$("iM").value||0;
  const sameT=Math.abs(tfr-BASE.tfr)<.006,sameE=Math.abs(e0-BASE.e0)<.06;
  const k=sameE?1:kForE0(c,e0);
  $("vT").textContent=(sameT?BASE.tfr:tfr).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:3});$("vE").textContent=(sameE?BASE.e0:e0).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+" anos";
  SIM=simulate(c,{tfr:sameT?BASE.tfr:tfr,k,mig});SIM.mod=!(sameT&&sameE&&mig==0);drawChart();tick()}
-function drawChart(){const T=SIM.traj;if(T.length<2)return;const step=Math.max(1,Math.floor(T.length/300));const pts=T.filter((_,i)=>i%step==0||i==T.length-1);
- const lg=pts.map(p=>[p[0],Math.log10(Math.max(p[1],1))]);const x0=lg[0][0],x1=lg[lg.length-1][0],ym=Math.max(1,...lg.map(p=>p[1]))*1.05;
- const X=x=>30+(x-x0)/(x1-x0||1)*560,Y=y=>135-y/ym*120;
- $("ch").innerHTML=`<line x1="30" x2="590" y1="${Y(0)}" y2="${Y(0)}" stroke="#ff5a36" stroke-dasharray="3 3"/><text x="32" y="${Y(0)-3}">1 pessoa</text>
- <polyline fill="none" stroke="#e8e6e1" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${lg.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")}"/>
- <text x="32" y="${Y(lg[0][1])-4}">${fN(SIM.pop0)} hoje</text><text x="590" y="146" text-anchor="end">${Math.round(x1)}</text><text x="30" y="146">2025</text>`}
+let LOG=true,CH=null;
+function popAt(T,y){if(y<=T[0][0])return T[0][1];const n=T.length;if(y>=T[n-1][0])return T[n-1][1]<=1?0:T[n-1][1];
+ let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;(T[m][0]<=y)?lo=m:hi=m}
+ const[a,pa]=T[lo],[b,pb]=T[hi];return Math.exp(Math.log(pa)+(Math.log(Math.max(pb,1e-9))-Math.log(pa))*(y-a)/(b-a))}
+function fmtPop(v){return v<1?"menos de 1 pessoa":v>=1e12?v.toExponential(2).replace(".",",").replace("e+"," × 10^"):fN(v)}
+function drawChart(){const T=SIM.traj;if(T.length<2)return;const W=600,Ht=220,L=48,R=10,Tp=10,B=26;
+ const x0=T[0][0],x1=T[T.length-1][0];const xs=[];for(let i=0;i<=300;i++)xs.push(x0+(x1-x0)*i/300);
+ const val=x=>popAt(T,x),bT=SIM.mod&&BASE.traj?BASE.traj:null;
+ const all=xs.map(val);if(bT)xs.forEach(x=>all.push(Math.min(popAt(bT,x),1e13)));
+ const pmax=Math.max(...all),pmin=Math.min(...all.filter(v=>v>=1),pmax);
+ const lmax=Math.ceil(Math.log10(pmax)),lmin=Math.min(0,Math.floor(Math.log10(Math.max(pmin,1))));
+ const X=x=>L+(x-x0)/(x1-x0||1)*(W-L-R);
+ const Y=v=>LOG?Ht-B-(Math.log10(Math.max(v,1))-lmin)/((lmax-lmin)||1)*(Ht-B-Tp):Ht-B-v/(pmax*1.05)*(Ht-B-Tp);
+ let g="";
+ if(LOG){for(let e=lmin;e<=lmax;e++)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="#23252b"/><text x="${L-4}" y="${Y(10**e)+3}" text-anchor="end">${e==0?"1":e>=9?(10**(e-9)).toLocaleString("pt-BR")+" bi":e>=6?(10**(e-6)).toLocaleString("pt-BR")+" mi":e>=3?(10**(e-3)).toLocaleString("pt-BR")+" mil":10**e}</text>`}
+ else{for(let i=0;i<=4;i++){const v=pmax*1.05*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#23252b"/><text x="${L-4}" y="${Y(v)+3}" text-anchor="end">${v>=1e9?(v/1e9).toLocaleString("pt-BR",{maximumFractionDigits:1})+" bi":v>=1e6?Math.round(v/1e6)+" mi":fN(v)}</text>`}}
+ const step=[10,25,50,100,250,500,1000,2500,5000,10000,25000,50000].find(d=>(x1-x0)/d<=7)||100000;
+ for(let y=Math.ceil(x0/step)*step;y<=x1;y+=step)g+=`<text x="${X(y)}" y="${Ht-8}" text-anchor="middle">${y}</text>`;
+ const line=f=>xs.map(x=>X(x).toFixed(1)+","+Y(f(x)).toFixed(1)).join(" ");
+ if(bT)g+=`<polyline fill="none" stroke="#8b8d94" stroke-dasharray="4 3" stroke-width="1.2" points="${line(x=>Math.min(popAt(bT,x),1e13))}"/>`;
+ g+=`<line x1="${L}" x2="${W-R}" y1="${Y(1)}" y2="${Y(1)}" stroke="#ff5a36" stroke-dasharray="3 3"/>`;
+ g+=`<polyline fill="none" stroke="#e8e6e1" stroke-width="1.8" points="${line(val)}"/><g id="cur" style="display:none"><line id="cl" y1="${Tp}" y2="${Ht-B}" stroke="#ff5a36"/><circle id="cc" r="4" fill="#ff5a36"/><g id="ct"><rect rx="4" fill="#16171b" stroke="#23252b" width="150" height="34"/><text id="c1" x="6" y="14" style="fill:#e8e6e1;font-size:11px"></text><text id="c2" x="6" y="28" style="font-size:10px"></text></g></g>`;
+ $("ch").innerHTML=g;CH={x0,x1,L,R,W,X,Y,val,bT};
+ $("sc").textContent="escala: "+(LOG?"log":"linear")}
+(function(){const svg=$("ch");
+ const mv=e=>{if(!CH)return;const r=svg.getBoundingClientRect(),px=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*CH.W;
+  const f=Math.min(1,Math.max(0,(px-CH.L)/(CH.W-CH.L-CH.R))),yr=CH.x0+f*(CH.x1-CH.x0),v=CH.val(yr);
+  $("cur").style.display="";const X=CH.X(yr),Yv=CH.Y(v);$("cl").setAttribute("x1",X);$("cl").setAttribute("x2",X);$("cc").setAttribute("cx",X);$("cc").setAttribute("cy",Yv);
+  $("c1").textContent=`${Math.round(yr)}: ${fmtPop(v)}`;let t2="";if(CH.bT&&SIM.mod){const b=Math.min(popAt(CH.bT,yr),1e13);t2="cenário atual: "+fmtPop(b)}else t2=v>=1?"habitantes":"";$("c2").textContent=t2;
+  const w=Math.max(150,$("c1").getComputedTextLength()+12);$("ct").firstElementChild.setAttribute("width",w);
+  const tx=X+8+w>CH.W?X-w-8:X+8;$("ct").setAttribute("transform",`translate(${tx},${Math.max(12,Math.min(Yv-17,150))})`)};
+ svg.addEventListener("mousemove",mv);svg.addEventListener("touchmove",mv,{passive:true});svg.addEventListener("touchstart",mv,{passive:true});
+ svg.addEventListener("mouseleave",()=>{const c=$("cur");if(c)c.style.display="none"});
+ $("sc").onclick=()=>{LOG=!LOG;drawChart()}})();
 function tick(){if(!SIM)return;const r=byIso[$("sel").value],mod=SIM.mod?" · cenário alterado":"";
  if(SIM.ext==null){$("cd").textContent=SIM.note=="equilibrio"?"∞ — estabiliza":SIM.note=="longo"?"mais de 100.000 anos":"∞ — a população cresce";
   $("meta").textContent=`${r.name}: `+(SIM.note=="equilibrio"?`com essa migração a população estabiliza em cerca de ${fN(SIM.eq)} pessoas`:SIM.note=="longo"?"o declínio é lento demais para o modelo":"nesse cenário a população não diminui")+mod;return}
