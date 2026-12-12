@@ -1,4 +1,4 @@
-# Extinction Clock
+# Relógio da Extinção (Extinction Clock)
 
 Quando cada país chega a **1 pessoa**, supondo fecundidade constante no nível mais recente disponível, mortalidade constante (2023) e migração zero. É uma brincadeira, não uma previsão.
 
