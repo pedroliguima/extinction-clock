@@ -39,6 +39,9 @@ Site: https://pedroliguima.github.io/extinction-clock/
 ## Simulador
 Ao clicar num país dá para mudar a fecundidade (TFR), a expectativa de vida ao nascer e a migração líquida (pessoas por ano, com perfil etário típico de migrantes: concentrado em 15–39 anos). O modelo roda no navegador (`scripts/model.js`, o mesmo do `02_model.py`). A expectativa de vida muda a tábua de mortalidade inteira, não só um fator: `scripts/04_mortality.py` estima, para cada sexo e cada passagem de idade, uma curva em função de e0 usando todos os países-anos do WPP (1950-2023 e, para e0 muito altos, as projeções 2024-2100), e soma o desvio do próprio país ao longo da sua trajetória histórica (âncoras 1950, 1970, 1990, 2010 e 2023). Assim, com e0 baixo a mortalidade infantil sobe como nos países que já estiveram lá (no Brasil, a fecundidade de reposição vai de 2,07 com e0 de 80 para 2,7 com e0 de 50 e 4,1 com e0 de 30). Fora do alcance histórico do país vale a curva global. Quando e0 é o atual, usa-se a tábua exata de 2023. O perfil de idade e sexo de quem entra e de quem sai é estimado por país (`scripts/05_migration_profile.py`): resíduo entre a população observada em 2003–2023 (WPP) e a esperada só com nascimentos e mortes, separando a parte positiva (entrada) da negativa (saída). Onde o fluxo bruto é pequeno perto da população, o resíduo é ruído e o perfil é misturado com um perfil padrão (concentrado em 15–39 anos). Isso captura, por exemplo, a imigração masculina de adultos jovens no Catar. Com migração positiva a população pode estabilizar em vez de sumir.
 
+## O mundo desde 1950
+O gráfico "quem cresce e quem encolhe" soma o crescimento natural (nascimentos menos mortes, WPP 2024) dos países com saldo positivo e dos com saldo negativo em cada ano, de 1950 a 2100 (a partir de 2024, projeção da ONU, variante média). Dados: `scripts/06_natural_change.py`.
+
 ## Método
 - Escopo: 196 países independentes (193 da ONU + Palestina, Taiwan e Kosovo). Territórios, dependências e a Santa Sé ficaram de fora.
 - Dados: [UN WPP 2024](https://population.un.org/wpp/) (população 1/jul/2025, ASFR 2023, tábua de vida 2023, razão de sexo ao nascer).
@@ -52,5 +55,6 @@ python3 scripts/01_extract.py data_raw data/inputs.json   # precisa dos CSVs do 
 python3 scripts/02_model.py data/inputs.json data/overrides.json data/clock.json
 python3 scripts/04_mortality.py data_raw data/mortality.json   # precisa das tábuas de vida 1950-2023 e 2024-2100 do WPP
 python3 scripts/05_migration_profile.py data_raw data/migprof.json
+python3 scripts/06_natural_change.py data_raw data/natchange.json
 python3 scripts/03_build_site.py
 ```

@@ -22,6 +22,8 @@ td.y{color:var(--acc);font-weight:600}.never{color:#59c58a}
 #sim label{display:block;font-size:13px;color:var(--mut)}#sim label b{color:var(--fg);font-weight:600}#sim input[type=range]{width:100%;accent-color:var(--acc)}#sim input[type=number]{width:100%}
 #rst,#sc{background:none;color:var(--acc);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
 #ch{width:100%;height:auto;margin-top:6px;cursor:crosshair;touch-action:none}#ch text{fill:var(--mut);font-size:10px}#warn{color:#f5b041;font-size:13px}
+#nc,#nc2{width:100%;height:auto;cursor:crosshair;touch-action:none}#nc text,#nc2 text{fill:var(--mut);font-size:10px}#ncr{min-height:64px;font-size:13px;color:var(--mut);margin-top:6px}#ncr b{color:var(--fg)}
+.sec{margin-top:36px}.sec h2{font-size:20px;margin:0 0 4px}
 tr.hl td{background:#1b1d23}tbody tr{cursor:pointer}details{margin-top:28px;color:var(--mut)}details b{color:var(--fg)}a{color:var(--acc)}
 </style></head><body><main><div id="tip"></div>
 <h1>Extinction <span>Clock</span></h1>
@@ -35,6 +37,11 @@ tr.hl td{background:#1b1d23}tbody tr{cursor:pointer}details{margin-top:28px;colo
 <label>Migração líquida (pessoas/ano, negativo = emigração): <input type="number" id="iM" step="1000" value="0"><small id="mref"></small></label>
 <label>&nbsp;<button id="rst">Voltar ao cenário atual</button></label></div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><small>População ao longo do tempo (passe o mouse)</small><button id="sc" type="button">escala: log</button></div><svg id="ch" viewBox="0 0 600 220"></svg><div id="warn"></div></div>
+<div class="sec" id="mundo"><h2>O mundo desde 1950: quem cresce e quem encolhe</h2>
+<p class="sub">Crescimento natural (nascimentos menos mortes) por ano, somando os países em que ele foi positivo naquele ano (acima do zero) e os países em que foi negativo (abaixo). A linha é o saldo do mundo. Depois de 2023 são as projeções da ONU. Passe o mouse sobre o gráfico.</p>
+<svg id="nc" viewBox="0 0 600 270"></svg>
+<svg id="nc2" viewBox="0 0 600 90"></svg>
+<div id="ncr"></div></div>
 <div class="bar"><input id="q" placeholder="Buscar país…" list="paises" autocomplete="off"><datalist id="paises"></datalist><select id="flt"><option value="all">Todos</option><option value="ext">Só os que somem</option><option value="nev">Só os que nunca somem</option></select></div>
 <div class="wrap"><table><thead><tr><th data-k="rk">#</th><th data-k="name">País</th><th data-k="tfr">TFR</th><th data-k="pop">Pop. 2025</th><th data-k="ext">Chega a 1 pessoa em</th><th data-k="hl">Meia-vida (anos)</th></tr></thead><tbody id="tb"></tbody></table></div>
 <details><summary>Método e ressalvas</summary>
@@ -126,5 +133,24 @@ $("svg").onmousemove=e=>{const i=e.target.dataset?.i;if(!i){tip.style.display="n
 $("svg").onmouseleave=()=>tip.style.display="none";
 $("q").addEventListener("change",()=>{const r=rows.find(x=>norm(x.name)==norm($("q").value));if(r)pick(r.iso)});
 rows.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));$("sel").innerHTML=rows.map(r=>`<option value="${r.iso}">${r.name}</option>`).join("");rows.sort((a,b)=>(a.ext??1e9)-(b.ext??1e9));
+
+const NC=/*NC*/{};
+(function(){const Y=NC.years,n=Y.length,W=600,L=44,R=8,T=12,B=20,H1=270,mi=v=>v/1e6,f1=v=>mi(v).toLocaleString("pt-BR",{maximumFractionDigits:1,minimumFractionDigits:1});
+ const ymax=Math.ceil(Math.max(...NC.pos.map(mi))/20)*20,ymin=Math.floor(Math.min(...NC.neg.map(mi))/10)*10;
+ const X=i=>L+(i+.5)/n*(W-L-R),Yv=v=>T+(ymax-v)/(ymax-ymin)*(H1-T-B),bw=(W-L-R)/n*0.8,i23=Y.indexOf(2023);
+ let g="";for(let v=ymin;v<=ymax;v+=20)g+=`<line x1="${L}" x2="${W-R}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="${v==0?'#555':'#23252b'}"/><text x="${L-4}" y="${Yv(v)+3}" text-anchor="end">${v>0?"+":""}${v} mi</text>`;
+ for(let y=1950;y<=2100;y+=25)g+=`<text x="${X(Y.indexOf(y))}" y="${H1-6}" text-anchor="middle">${y}</text>`;
+ for(let i=0;i<n;i++){const op=i>i23?.45:1;g+=`<rect x="${X(i)-bw/2}" y="${Yv(mi(NC.pos[i]))}" width="${bw}" height="${Yv(0)-Yv(mi(NC.pos[i]))}" fill="#5fa8d3" opacity="${op}"/><rect x="${X(i)-bw/2}" y="${Yv(0)}" width="${bw}" height="${Yv(mi(NC.neg[i]))-Yv(0)}" fill="#ff5a36" opacity="${op}"/>`}
+ g+=`<polyline fill="none" stroke="#e8e6e1" stroke-width="1.6" points="${NC.net.map((v,i)=>X(i).toFixed(1)+","+Yv(mi(v)).toFixed(1)).join(" ")}"/>`;
+ g+=`<line x1="${X(i23)+bw/1.2}" x2="${X(i23)+bw/1.2}" y1="${T}" y2="${H1-B}" stroke="#8b8d94" stroke-dasharray="3 3"/><text x="${X(i23)+bw+4}" y="${T+8}">projeção da ONU →</text><text x="${L+4}" y="${T+8}" style="fill:#5fa8d3">países com saldo natural positivo</text><text x="${L+4}" y="${Yv(ymin)-4}" style="fill:#ff5a36">países com saldo natural negativo</text>`;
+ g+=`<g id="ncc" style="display:none"><line id="nl" y1="${T}" y2="${H1-B}" stroke="#ff5a36"/></g>`;$("nc").innerHTML=g;
+ const H2=90,Y2=v=>8+(1-v/0.6)*(H2-8-16);let h="";for(const v of [0,.2,.4,.6])h+=`<line x1="${L}" x2="${W-R}" y1="${Y2(v)}" y2="${Y2(v)}" stroke="#23252b"/><text x="${L-4}" y="${Y2(v)+3}" text-anchor="end">${Math.round(v*100)}%</text>`;
+ h+=`<polyline fill="rgba(255,90,54,.25)" stroke="#ff5a36" points="${X(0)},${Y2(0)} ${NC.popneg.map((v,i)=>X(i).toFixed(1)+","+Y2(Math.min(v,.6)).toFixed(1)).join(" ")} ${X(n-1)},${Y2(0)}"/><text x="${L+4}" y="12">% da população mundial em países com saldo natural negativo</text><g id="ncc2" style="display:none"><line id="nl2" y1="8" y2="${H2-16}" stroke="#ff5a36"/></g>`;$("nc2").innerHTML=h;
+ const show=i=>{const y=Y[i],ng=NC.top_neg[i].map(t=>`${t[0]} ${f1(t[1])}`).join(" · "),ps=NC.top_pos[i].slice(0,4).map(t=>`${t[0]} +${f1(t[1])}`).join(" · ");
+  $("ncr").innerHTML=`<b>${y}${y>2023?" (projeção)":""}</b>: líquido <b>${NC.net[i]>=0?"+":""}${f1(NC.net[i])} mi</b> = <span style="color:#5fa8d3">+${f1(NC.pos[i])} mi</span> em ${NC.npos[i]} países com saldo positivo e <span style="color:#ff5a36">${f1(NC.neg[i])} mi</span> em ${NC.nneg[i]} com saldo negativo (${Math.round(NC.popneg[i]*100)}% da população mundial).<br>Maiores perdas: ${ng||"—"}<br>Maiores ganhos: ${ps}`;
+  $("ncc").style.display=$("ncc2").style.display="";for(const id of ["nl","nl2"])$(id).setAttribute("x1",X(i)),$(id).setAttribute("x2",X(i))};
+ const mv=e=>{const svg=e.currentTarget,r=svg.getBoundingClientRect(),px=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*W;show(Math.max(0,Math.min(n-1,Math.round((px-L)/(W-L-R)*n-.5))))};
+ for(const id of ["nc","nc2"]){const el=$(id);el.addEventListener("mousemove",mv);el.addEventListener("touchmove",mv,{passive:true});el.addEventListener("touchstart",mv,{passive:true})}
+ show(i23)})();
 setInterval(tick,50);pick("BRA");
 </script></body></html>
