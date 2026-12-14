@@ -1,12 +1,14 @@
-"""Crescimento vegetativo (nascimentos - mortes) do mundo, 1950-2100 (WPP 2024), separado entre países com saldo natural positivo e negativo em cada ano.
+"""Crescimento vegetativo (nascimentos - mortes) dos 196 países independentes de fato, 1950-2100 (WPP 2024), separado entre países com saldo natural positivo e negativo em cada ano.
 Saída: data/natchange.json"""
 import pandas as pd, numpy as np, json, sys
 R = sys.argv[1]; OUT = sys.argv[2]
 d = pd.read_csv(f"{R}/WPP2024_Demographic_Indicators_Medium.csv.gz", encoding="utf-8-sig", low_memory=False,
                 usecols=["ISO3_code","LocTypeName","Location","Time","NatChange","TPopulation1July","Births","Deaths"])
 d = d[(d.LocTypeName=="Country/Area")&(d.Time<=2100)].dropna(subset=["ISO3_code"]).copy()
+d = d[d.ISO3_code.isin({r["iso"] for r in json.load(open("data/clock.json"))})].copy()
 d["nat"] = d.NatChange*1000; d["popu"] = d.TPopulation1July*1000
 pt = json.load(open("data/nomes_pt.json"))
+INDEP = {r["iso"] for r in json.load(open("data/clock.json"))}   # 196 países independentes de fato (193 da ONU + Palestina, Taiwan, Kosovo)
 yrs = sorted(d.Time.unique()); out = {"years":[int(y) for y in yrs],"pos":[],"neg":[],"net":[],"npos":[],"nneg":[],"popneg":[],"pop":[],"top_neg":[],"top_pos":[],"births":[],"deaths":[]}
 for y in yrs:
     g = d[d.Time==y]; p = g[g.nat>0]; n = g[g.nat<0]
