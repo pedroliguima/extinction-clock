@@ -10,29 +10,32 @@ Site: https://pedroliguima.github.io/extinction-clock/
 |---|---|---|---|
 | 1 | Taiwan | 0.69 | 2552 |
 | 2 | Andorra | 1.08 | 2616 |
-| 3 | San Marino | 1.14 | 2620 |
-| 4 | Coreia do Sul | 0.80 | 2681 |
-| 5 | Malta | 1.11 | 2695 |
-| 6 | Ucrânia | 0.97 | 2699 |
-| 7 | Singapura | 0.95 | 2708 |
-| 8 | Maurício | 1.25 | 2855 |
-| 9 | China | 1.00 | 2866 |
-| 10 | Lituânia | 1.21 | 2885 |
-| 11 | Belarus | 1.20 | 2894 |
-| 12 | Santa Lúcia | 1.39 | 2912 |
-| 13 | Dominica | 1.49 | 2943 |
-| 14 | Chile | 1.14 | 2949 |
-| 15 | São Cristóvão e Nevis | 1.50 | 2956 |
+| 3 | San Marino | 1.14 | 2621 |
+| 4 | Singapura | 0.87 | 2645 |
+| 5 | Tailândia | 0.87 | 2649 |
+| 6 | Malta | 1.11 | 2695 |
+| 7 | Ucrânia | 0.97 | 2699 |
+| 8 | Coreia do Sul | 0.90 | 2767 |
+| 9 | Colômbia | 1.10 | 2819 |
+| 10 | Maurício | 1.25 | 2855 |
+| 11 | China | 1.00 | 2866 |
+| 12 | Lituânia | 1.21 | 2885 |
+| 13 | Belarus | 1.20 | 2893 |
+| 14 | Santa Lúcia | 1.39 | 2912 |
+| 15 | Polônia | 1.14 | 2924 |
 
 ## Alguns grandes
 
 | País | TFR | Chega a 1 pessoa |
 |---|---|---|
-| Brasil | 1.62 | 4176 |
-| Estados Unidos | 1.63 | 4480 |
+| Brasil | 1.62 | 4175 |
+| Estados Unidos | 1.60 | 4309 |
 | China | 1.00 | 2866 |
 | Japão | 1.14 | 3050 |
-| Coreia do Sul | 0.80 | 2681 |
+| Coreia do Sul | 0.90 | 2767 |
+| Tailândia | 0.87 | 2649 |
+| Turquia | 1.42 | 3430 |
+| Irã | 1.35 | 3279 |
 
 94 dos 196 países independentes nunca somem no modelo, porque a fecundidade congelada está acima da reposição.
 
@@ -47,7 +50,7 @@ O gráfico "quem cresce e quem encolhe" soma o crescimento natural (nascimentos 
 ## Método
 - Escopo: 196 países independentes (193 da ONU + Palestina, Taiwan e Kosovo). Territórios, dependências e a Santa Sé ficaram de fora.
 - Dados: [UN WPP 2024](https://population.un.org/wpp/) (população 1/jul/2025, ASFR 2023, tábua de vida 2023, razão de sexo ao nascer).
-- Modelo: matriz de Leslie, 2 sexos, passos de 5 anos, idades 0–4 a 100+. Fecundidade por idade com o perfil de 2023, reescalado para o TFR mais recente (`data/overrides.json`: 10 países com dado de 2024/2025, vários de fonte secundária, marcados para conferência).
+- Modelo: matriz de Leslie, 2 sexos, passos de 5 anos, idades 0–4 a 100+. Fecundidade por idade com o perfil de 2023, reescalado para o TFR mais recente (`data/overrides.json`: 24 países com dado nacional de 2023–2026; onde a fonte é secundária ou estimativa, está marcado "a conferir" no campo `source`. Regra: usa-se o dado nacional quando é crível; senão, o da ONU (WPP 2024)).
 - "1 pessoa": a população total (determinística, contínua) cruza 1. Depois que a estrutura etária estabiliza, extrapola-se pelo autovalor dominante.
 - Ressalvas: sem estocasticidade demográfica (na vida real o fim viria bem antes), sem mudança de fecundidade em séculos, microestados com dados ruins.
 
