@@ -1,7 +1,7 @@
 """Nascimentos, mortes e saldo natural por coortes (idade simples, passo anual) com TFR constante a partir de 2026.
-Uso: python3 scripts/13_projecao_tfr_fixo.py ISO tfr nasc2025 mortes2025 ganho_e0 saida.csv [tfr2025_observado]"""
+Uso: python3 scripts/13_projecao_tfr_fixo.py ISO tfr nasc2025 mortes2025 ganho_e0 ("0.15" ou "0.2:20:0.12") saida.csv [tfr2025_observado]"""
 import sys, json, subprocess, numpy as np, pandas as pd
-iso, tfr, b25, d25, ganho, out = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]), float(sys.argv[5]), sys.argv[6]
+iso, tfr, b25, d25, ganho, out = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]), sys.argv[5], sys.argv[6]
 TFR25 = float(sys.argv[7]) if len(sys.argv)>7 else None   # TFR observado em 2025: calibra nascimentos por unidade de TFR ao observado
 SA = "/tmp/claude-1001/s/462995043670/scratchpad/sa2024.csv.gz"; Y0, YE = 2025, 2101
 inp = json.load(open("data/inputs.json"))[iso]
